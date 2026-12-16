@@ -1,0 +1,46 @@
+# 코드를 올릴 때마다 클라우드 Mac에서 앱이 빌드되는지 검사한다.
+# 서명 없이 빌드만 하므로 Apple Developer 유료 계정이 필요 없다.
+name: iOS 빌드 검사
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 최신 Xcode 선택
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          echo "사용할 Xcode: $XCODE"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: XcodeGen 설치
+        run: brew install xcodegen
+
+      - name: Xcode 프로젝트 생성
+        run: xcodegen generate
+
+      - name: 빌드 (서명 없음)
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project Jigeumiya.xcodeproj \
+            -scheme Jigeumiya \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee build.log
+
+      - name: 실패 시 빌드 로그 보관
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log

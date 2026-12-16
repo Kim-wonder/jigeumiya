@@ -1,0 +1,23 @@
+# XcodeGen이 만드는 파일 (project.yml에서 다시 생성)
+*.xcodeproj/
+App/Info.plist
+
+# Xcode
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcworkspace/xcuserdata/
+
+# Swift Package Manager
+.swiftpm/
+.build/
+
+# macOS
+.DS_Store
+
+# 비밀값은 절대 올리지 않는다 (GitHub Secrets에 보관)
+*.p8
+*.p12
+*.mobileprovision
+.env
