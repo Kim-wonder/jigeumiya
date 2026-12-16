@@ -12,6 +12,11 @@ jobs:
   build:
     runs-on: macos-26
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        scheme: [Jigeumiya, TubeAlarmPoC]
+    name: 빌드 (${{ matrix.scheme }})
     steps:
       - uses: actions/checkout@v4
 
@@ -33,14 +38,37 @@ jobs:
           set -o pipefail
           xcodebuild build \
             -project Jigeumiya.xcodeproj \
-            -scheme Jigeumiya \
+            -scheme "${{ matrix.scheme }}" \
             -destination 'generic/platform=iOS' \
             CODE_SIGNING_ALLOWED=NO \
             2>&1 | tee build.log
+
+      - name: 실패 시 오류를 요약으로 표시
+        if: failure()
+        run: |
+          # 컴파일 오류를 Actions 화면의 주석(annotation)과 요약에 표시한다.
+          grep -E "error:" build.log | sort -u | head -40 > errors.txt || true
+          {
+            echo "## 빌드 오류 (${{ matrix.scheme }})"
+            echo '```'
+            cat errors.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          while IFS= read -r line; do
+            file=$(echo "$line" | sed -E 's#^([^:]+):([0-9]+):([0-9]+): error: .*#\1#')
+            num=$(echo "$line" | sed -E 's#^([^:]+):([0-9]+):([0-9]+): error: .*#\2#')
+            msg=$(echo "$line" | sed -E 's#.*error: ##')
+            rel=${file#"$GITHUB_WORKSPACE/"}
+            if [ "$file" != "$line" ]; then
+              echo "::error file=$rel,line=$num::$msg"
+            else
+              echo "::error::$msg"
+            fi
+          done < errors.txt
 
       - name: 실패 시 빌드 로그 보관
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: build-log
+          name: build-log-${{ matrix.scheme }}
           path: build.log

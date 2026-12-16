@@ -16,6 +16,7 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
 
 targets:
+  # 본 앱 '지금이야!'
   Jigeumiya:
     type: application
     platform: iOS
@@ -24,7 +25,7 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: 지금이야
+        CFBundleDisplayName: 지금이야!
         CFBundleDevelopmentRegion: ko
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
@@ -34,3 +35,48 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.glow2myself.jigeumiya
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: ""
+
+  # PoC 테스트 앱. AlarmKit과 영상 자동재생을 실제 iPhone에서 확인한 뒤 버린다.
+  TubeAlarmPoC:
+    type: application
+    platform: iOS
+    sources:
+      - PoC/App
+      - PoC/Shared
+    dependencies:
+      - target: AlarmLiveActivity
+    info:
+      path: PoC/App/Info.plist
+      properties:
+        CFBundleDisplayName: 알람PoC
+        CFBundleDevelopmentRegion: ko
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSAlarmKitUsageDescription: 설정한 시각에 알람을 울리기 위해 사용합니다.
+        NSSupportsLiveActivities: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.glow2myself.tubealarmpoc
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        SWIFT_VERSION: "5.0"
+
+  # 스누즈 카운트다운을 잠금화면에 보여주는 Live Activity (AlarmKit에 필요)
+  AlarmLiveActivity:
+    type: app-extension
+    platform: iOS
+    sources:
+      - PoC/Widget
+      - PoC/Shared
+    info:
+      path: PoC/Widget/Info.plist
+      properties:
+        CFBundleDisplayName: AlarmLiveActivity
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.glow2myself.tubealarmpoc.liveactivity
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
